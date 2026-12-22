@@ -1,300 +1,90 @@
----
+# DocuText Converter
 
-# 📄 **DocuText Converter** 🖥️  
+A small Python desktop app that extracts plain text from PDF, DOCX, RTF, HTML, XML, ODT, Apple Pages and image files, for anyone who needs the text without the formatting.
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Python](https://img.shields.io/badge/python-3.6%2B-blue.svg) ![Version](https://img.shields.io/badge/version-1.0.0-green.svg)  
+[![License](https://img.shields.io/github/license/kubaam/DocuText-Converter)](LICENSE)
+[![Stars](https://img.shields.io/github/stars/kubaam/DocuText-Converter)](https://github.com/kubaam/DocuText-Converter/stargazers)
+[![Last commit](https://img.shields.io/github/last-commit/kubaam/DocuText-Converter)](https://github.com/kubaam/DocuText-Converter/commits/main)
 
-## 🚀 **Table of Contents**  
+## Quick start
 
-- [🌟 Introduction](#-introduction)  
-- [✨ Features](#-features)  
-- [🔧 Installation](#-installation)  
-  - [📋 Prerequisites](#-prerequisites)  
-  - [📦 Clone the Repository](#-clone-the-repository)  
-  - [🛠️ Install Dependencies](#️-install-dependencies)  
-  - [🔍 Install Tesseract OCR](#-install-tesseract-ocr)  
-- [📝 Usage Guide](#-usage-guide)  
-- [📚 Supported Formats](#-supported-formats)  
-- [🔗 Dependencies](#-dependencies)  
-- [🤝 Contributing](#-contributing)  
-- [📜 License](#-license)  
-- [📞 Contact](#-contact)  
-- [🖼️ Screenshots](#-screenshots)  
-- [❓ Troubleshooting](#-troubleshooting)  
+You need [Python 3](https://www.python.org/downloads/) with `tkinter` (included in the python.org installers; on Debian/Ubuntu run `sudo apt-get install python3-tk`).
 
----
+```bash
+git clone https://github.com/kubaam/DocuText-Converter.git
+cd DocuText-Converter
+python gui_converter.py
+```
 
-## 🌟 **Introduction**  
+On Windows you can double-click `run.bat` instead.
 
-**DocuText Converter** is a **Python-based GUI application** designed to **extract text** from various **document formats** and **images** effortlessly. With an intuitive **Tkinter interface**, users can easily select files, preview extracted text, and save the results in a structured format.  
+The first start takes longer: the script installs any missing Python packages with `pip` before the window opens. To install them yourself first, for example in a virtual environment:
 
-📄 **Convert documents & images into plain text with ease!** 📝  
+```bash
+pip install pdfminer.six docx2txt beautifulsoup4 lxml striprtf odfpy pytesseract Pillow
+```
 
----
+### Optional: Tesseract for images
 
-## ✨ **Features**  
+Reading text from images (OCR) also needs the Tesseract program on your `PATH`. Everything else works without it.
 
-✅ **Multi-Format Support**: Converts **PDF, DOCX, RTF, HTML, XML, ODT, Apple Pages, and image files** (via OCR).  
-✅ **User-Friendly GUI**: Built with **Tkinter** for a smooth experience.  
-✅ **OCR Support**: Extracts text from **scanned images** and handwritten content.  
-✅ **Auto-Formatting**: Removes excess spaces, normalizes whitespace, and improves readability.  
-✅ **Save Functionality**: Saves extracted text to `.txt` files in just one click.  
-✅ **Lightweight & Fast**: Optimized for quick execution with minimal dependencies.  
+| System | Install |
+| --- | --- |
+| Windows | [Installer from UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki), then add its folder to `PATH` |
+| macOS | `brew install tesseract` |
+| Debian/Ubuntu | `sudo apt-get install tesseract-ocr` |
 
----
+## Usage
 
-## 🔧 **Installation**  
+1. Click **Select File** and pick a document or image.
+2. Read the extracted text in the window.
+3. Click **Save Text** to write it to a UTF-8 `.txt` file.
 
-### 📋 **Prerequisites**  
+## Supported formats
 
-- **Python 3.6 or higher** – Download from [python.org](https://www.python.org/downloads/).  
+| Format | Extensions | Read with |
+| --- | --- | --- |
+| PDF | `.pdf` | pdfminer.six |
+| Word | `.docx` | docx2txt |
+| Rich Text | `.rtf` | striprtf |
+| HTML | `.html`, `.htm` | BeautifulSoup |
+| XML | `.xml` | BeautifulSoup |
+| OpenDocument Text | `.odt` | odfpy |
+| Apple Pages | `.pages` | embedded `index.xml` or preview PDF |
+| Images | `.jpg`, `.jpeg`, `.png`, `.tif`, `.tiff`, `.bmp`, `.gif` | Tesseract OCR |
 
-### 📦 **Clone the Repository**  
+## How it works
 
-```bash  
-git clone https://github.com/yourusername/docutext-converter.git  
-cd docutext-converter  
-```  
+The app picks a converter from the file extension or MIME type and extracts the text on your computer. It then tidies the result: tabs and repeated spaces become one space, runs of blank lines become one, and long lines wrap at 80 characters.
 
-### 🛠️ **Install Dependencies**  
+## Limits
 
-```bash  
-pip install -r requirements.txt  
-```  
+- One file at a time. There is no batch mode or command line.
+- The tidying step cannot be turned off, so column layouts and code indentation are lost.
+- Scanned PDFs without a text layer give little or no text. OCR runs on image files only.
+- OCR uses Tesseract's default language.
+- `.odt` output covers paragraphs only. Headings and text inside styled spans can be missing.
+- `.pages` support is best effort. Files with neither an `index.xml` nor a preview PDF cannot be read.
+- The window does not respond while a large file is converting.
 
-Alternatively, install packages manually:  
+## Troubleshooting
 
-```bash  
-pip install pdfminer.six docx2txt beautifulsoup4 lxml striprtf odfpy pytesseract Pillow  
-```  
+**"Image OCR failed" or Tesseract not found**
+Install Tesseract, make sure `tesseract --version` works in a new terminal, then restart the app.
 
-### 🔍 **Install Tesseract OCR (For Image to Text Extraction)**  
+**"not installed or failed to import"**
+The automatic `pip` install failed. Run the `pip install` command above and read its error.
 
-Tesseract OCR is required for processing **image files** (JPEG, PNG, TIFF, etc.).  
+**How do I convert an old `.doc` file?**
+The binary `.doc` format is not supported. Save it as `.docx` in Word or LibreOffice first.
 
-#### **Windows:**  
-1. Download the installer from [Tesseract at UB Mannheim](https://github.com/UB-Mannheim/tesseract/wiki).  
-2. Install and **add Tesseract to your system PATH**.  
+**`No module named tkinter`**
+Install your system's Tk package, for example `python3-tk` on Debian/Ubuntu.
 
-#### **macOS:**  
-```bash  
-brew install tesseract  
-```  
+## Contributing
 
-#### **Linux (Debian/Ubuntu):**  
-```bash  
-sudo apt-get update  
-sudo apt-get install tesseract-ocr  
-```  
+[Issues](https://github.com/kubaam/DocuText-Converter/issues) and pull requests are welcome.
 
----
+## License
 
-## 📝 **Usage Guide**  
-
-### 1️⃣ **Run the Application**  
-
-```bash  
-python3 docutext_converter.py  
-```  
-
-### 2️⃣ **Select a File**  
-
-- Click **"Select File"** 📂  
-- Choose a **document or image** to convert.  
-
-### 3️⃣ **View Extracted Text**  
-
-- The converted text will appear in the **GUI text box**. 👀  
-
-### 4️⃣ **Save the Extracted Text**  
-
-- Click **"Save Text"** 💾  
-- Choose a location to save the `.txt` file.  
-
----
-
-## 📚 **Supported Formats**  
-
-### 📄 **Document Formats**  
-- **PDF** (`.pdf`)  
-- **Word Documents** (`.docx`)  
-- **Rich Text Format** (`.rtf`)  
-- **HTML & XML** (`.html`, `.htm`, `.xml`)  
-- **OpenDocument Text** (`.odt`)  
-- **Apple Pages** (`.pages`)  
-
-### 🖼️ **Image Formats (OCR Enabled)**  
-- **JPEG** (`.jpg`, `.jpeg`)  
-- **PNG** (`.png`)  
-- **TIFF** (`.tif`, `.tiff`)  
-- **BMP** (`.bmp`)  
-- **GIF** (`.gif`)  
-
----
-
-## 🔗 **Dependencies**  
-
-✅ **Python Libraries:**  
-- `pdfminer.six` – Extract text from PDFs.  
-- `docx2txt` – Extract text from DOCX files.  
-- `beautifulsoup4` – Parse HTML/XML.  
-- `lxml` – Faster HTML/XML parsing.  
-- `striprtf` – Extract text from RTF files.  
-- `odfpy` – Extract text from ODT files.  
-- `pytesseract` – OCR (image-to-text conversion).  
-- `Pillow` – Image processing.  
-- `tkinter` – GUI framework (included with Python).  
-
-✅ **External Dependencies:**  
-- **Tesseract OCR** – Required for **image file conversion**.  
-
----
-
-## 🤝 **Contributing**  
-
-### Want to improve **DocuText Converter**? 🎉  
-
-1. **Fork this repository**.  
-2. **Create a feature branch** (`feature/new-feature`).  
-3. **Commit your changes** and push to GitHub.  
-4. **Submit a pull request** – We'll review and merge it!  
-
-Contributions are **welcome & appreciated!** 🚀  
-
----
-
-## 📜 **License**  
-
-This project is licensed under the **MIT License**. See [`LICENSE`](LICENSE) for details.  
-
----
-
-## 📞 **Contact & Support**  
-
-For issues, suggestions, or support, reach out via:  
-
-📧 **Email:** [your.email@example.com](mailto:your.email@example.com)  
-🐙 **GitHub Issues:** [Report an issue](https://github.com/yourusername/docutext-converter/issues)  
-
----
-
-## ❓ **Troubleshooting**  
-
-🛑 **Common Issues & Solutions:**  
-
-### 1️⃣ **Tesseract OCR Not Found**  
-- **Issue:** `pytesseract` cannot locate Tesseract.  
-- **Solution:** Ensure Tesseract is **installed & added to PATH**.  
-
-### 2️⃣ **Missing Dependencies**  
-- **Issue:** Import errors for required modules.  
-- **Solution:** Run:  
-  ```bash  
-  pip install -r requirements.txt  
-  ```  
-
-### 3️⃣ **.doc Files Not Supported**  
-- **Issue:** `.doc` (binary format) isn't working.  
-- **Solution:** Convert `.doc` to `.docx` in **Microsoft Word**.  
-
-### 4️⃣ **GUI Not Launching**  
-- **Issue:** Tkinter window doesn’t open.  
-- **Solution:** Ensure `tkinter` is installed.  
-
----
-
-## 🔗 **Additional Resources**  
-
-📘 **[Tesseract OCR Documentation](https://github.com/tesseract-ocr/tesseract)**  
-📘 **[Tkinter Documentation](https://docs.python.org/3/library/tkinter.html)**  
-📘 **[Python Official Website](https://www.python.org/)**  
-
----
-
-🔥 **Happy Document Converting!** 🎉  
-
----
-
-<!--
-- DocuText Converter
-- Best DocuText Converter Tool
-- DocuText File Converter 2024
-- Automated DocuText Conversion Software
-- Free DocuText Converter Download
-- DocuText to PDF Converter
-- DocuText to Word Converter Tool
-- DocuText File Conversion for Windows
-- DocuText File Converter for MacOS
-- Convert DocuText to Rich Text Format
-- DocuText to Text Converter
-- DocuText to HTML Converter
-- DocuText to CSV Converter
-- DocuText to PowerPoint Converter
-- DocuText to Excel Converter Tool
-- Convert DocuText to Image Files
-- Batch DocuText File Converter
-- DocuText Document Converter Software
-- Free Online DocuText Converter
-- DocuText File Conversion Service
-- Convert DocuText to Multiple Formats
-- Best DocuText Conversion Solution
-- DocuText Conversion for Large Files
-- DocuText File Converter for Business
-- DocuText to PDF Converter Free Download
-- DocuText File Format Converter Tool
-- Fast DocuText Conversion Software
-- DocuText to Word Converter Free
-- DocuText to Text File Conversion
-- DocuText Conversion Software for Mac
-- How to Convert DocuText Files
-- DocuText to DOCX Conversion Tool
-- Easy DocuText File Converter
-- Reliable DocuText to PDF Converter
-- Convert DocuText to RTF Format
-- DocuText File Converter Online Tool
-- DocuText to EPUB Converter
-- DocuText File to Image Conversion Tool
-- Convert DocuText to LaTeX Format
-- DocuText Conversion for Professionals
-- High-Quality DocuText Converter Software
-- DocuText File Converter with Batch Support
-- Convert DocuText Files to Rich Text Format
-- DocuText to XML File Converter
-- DocuText File Conversion Made Easy
-- DocuText File Converter for Developers
-- DocuText File Converter with Cloud Integration
-- Advanced DocuText Conversion Tool
-- DocuText to CSV File Conversion
-- DocuText to Excel File Converter 2024
-- DocuText Conversion for Legal Documents
-- DocuText File Converter with Encryption Support
-- Free DocuText to PDF Conversion Tool
-- DocuText to Plain Text Conversion
-- DocuText File Converter for Data Processing
-- DocuText to JSON Conversion Tool
-- DocuText to Markdown Converter
-- Convert DocuText to Audio Files
-- DocuText to TXT File Converter
-- Best Online DocuText Converter
-- DocuText File Converter for Academic Use
-- Convert DocuText Files for Printing
-- Secure DocuText Conversion for Confidential Files
-- DocuText to PDF with Formatting Retention
-- Convert DocuText Files for Mobile Devices
-- DocuText File Conversion Tool for Teams
-- DocuText to Word with Style Retention
-- Automated DocuText to PDF Conversion
-- DocuText to Presentation File Converter
-- DocuText File Conversion for Archive
-- DocuText File Converter for Cloud Storage
-- Multi-Format DocuText Converter Tool
-- Quick DocuText File Converter for Work
-- Convert DocuText Files in Bulk
-- DocuText to PDF Conversion Made Simple
-- DocuText File Conversion for Reports
-- DocuText File Converter with Batch Mode
-- Convert DocuText to HTML for Websites
-- DocuText File Converter for Educational Use
-- Convert DocuText to SVG Format
-- DocuText Converter with OCR Support
--->
+[MIT](LICENSE)
